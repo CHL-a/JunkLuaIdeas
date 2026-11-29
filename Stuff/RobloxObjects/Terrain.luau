@@ -765,6 +765,8 @@ export type collection_serializer_0 = {
 	collection: {struct_0};
 	serializer: serializer_0;
 	current: number;
+	
+	all: (self: collection_serializer_0) -> ();
 } & byte_iterator
 
 collection_serializer_0 = {}
@@ -812,6 +814,12 @@ function collection_serializer_0.proceed(self: collection_serializer_0): number
 	return result
 end
 
+function collection_serializer_0.all(self: collection_serializer_0)
+	while self:can_proceed() do
+		self:proceed()
+	end
+end
+
 Class.make_proper_class(collection_serializer_0, '@CHL>TerrainFormat>collection_serializer_0')
 
 struct_0.collection_serializer = collection_serializer_0
@@ -825,6 +833,8 @@ export type collection_deserializer_0 = {
 	deserializer: deserializer_0;
 	length: number;
 	current: number;
+	
+	all: (self: collection_deserializer_0) -> ();
 } & iterator<any>
 
 collection_deserializer_0 = {}
@@ -838,8 +848,6 @@ function collection_deserializer_0.new(deserializer: deserializer_0): collection
 	self.collection = {}
 	self.length = deserializer.reader:readu16()
 	self.current = 1
-	
-	print(self)
 	
 	deserializer:read_header()
 	
@@ -873,6 +881,8 @@ function collection_deserializer_0.proceed(self: collection_deserializer_0): any
 	
 	return result
 end
+
+collection_deserializer_0.all = collection_serializer_0.all :: any
 
 collection_deserializer_0.from_reader = compose(deserializer_0.new, collection_deserializer_0.new) :: (reader) -> collection_deserializer_0
 collection_deserializer_0.from_byte_iterator = compose(deserializer_0.from.byte_iterator, collection_deserializer_0.new) :: (reader) -> collection_deserializer_0
