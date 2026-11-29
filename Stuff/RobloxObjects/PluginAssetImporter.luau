@@ -8,7 +8,10 @@ function get_bindable(): BindableFunction
 	return InstanceUtils.find_first_descendant(game:GetService('ServerScriptService'), 'Bindables', 'PluginAssetImporter')
 end
 
-function module.import(asset: string): Promise.modified_object<AssetService.result_struct>
+export type import_result = AssetService.result_struct
+export type import_promise = Promise.modified_object<import_result>
+
+function module.import(asset: string): import_promise
 	local bindable = get_bindable()
 	
 	assert(bindable, 'attempting to use plugin asset importer api without system set up')
