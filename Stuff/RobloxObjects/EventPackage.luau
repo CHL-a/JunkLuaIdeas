@@ -1,23 +1,26 @@
 local module = {}
 local NamedSignal = require('./@averlyst>NamedSignal')
 
+type default_signal<func_sig = () -> ()> = NamedSignal.Signal<func_sig>
+
+
 export type signal<func_sig = () -> ()> = {
-	get_connections: index<NamedSignal.Signal, 'GetConnections'>;
-	once_now: index<NamedSignal.Signal, 'OnceNow'>;
-	once: index<NamedSignal.Signal, 'Once'>;
-	connect_now: index<NamedSignal.Signal, 'ConnectNow'>;
-	connect: index<NamedSignal.Signal, 'Connect'>;
-	destroy_now: index<NamedSignal.Signal, 'DestroyNow'>;
-	destroy: index<NamedSignal.Signal, 'Destroy'>;
-	disconnect_all_now: index<NamedSignal.Signal, 'DisconnectAllNow'>;
-	disconnect_all: index<NamedSignal.Signal, 'DisconnectAll'>;
-	cancel_all_mutations: index<NamedSignal.Signal, 'CancelAllMutations'>;
+	get_connections: index<default_signal<func_sig>, 'GetConnections'>;
+	once_now: index<default_signal<func_sig>, 'OnceNow'>;
+	once: index<default_signal<func_sig>, 'Once'>;
+	connect_now: index<default_signal<func_sig>, 'ConnectNow'>;
+	connect: index<default_signal<func_sig>, 'Connect'>;
+	destroy_now: index<default_signal<func_sig>, 'DestroyNow'>;
+	destroy: index<default_signal<func_sig>, 'Destroy'>;
+	disconnect_all_now: index<default_signal<func_sig>, 'DisconnectAllNow'>;
+	disconnect_all: index<default_signal<func_sig>, 'DisconnectAll'>;
+	cancel_all_mutations: index<default_signal<func_sig>, 'CancelAllMutations'>;
 	
-	fire: index<NamedSignal.Signal, 'Fire'>;
-	fire_now: index<NamedSignal.Signal, 'FireNow'>;
-	wait: index<NamedSignal.Signal, 'Wait'>;
-	wait_now: index<NamedSignal.Signal, 'WaitNow'>;
-} & NamedSignal.Signal<func_sig>
+	fire: index<default_signal<func_sig>, 'Fire'>;
+	fire_now: index<default_signal<func_sig>, 'FireNow'>;
+	wait: index<default_signal<func_sig>, 'Wait'>;
+	wait_now: index<default_signal<func_sig>, 'WaitNow'>;
+} & default_signal<func_sig>
 
 function module.init()
 	local signal = NamedSignal.new()
