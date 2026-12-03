@@ -96,4 +96,8 @@ function module.is_ball_equal(left: Vector3, right: Vector3, epsilon: number?): 
 	return (left - right).Magnitude < ep
 end
 
+function module.trilerp(from: Vector3, to: Vector3, alpha: Vector3)
+	return from + (to - from) * alpha
+end
+
 return module
