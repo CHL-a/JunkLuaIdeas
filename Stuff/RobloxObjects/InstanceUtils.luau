@@ -128,6 +128,20 @@ function module.get_tagged_ancestor(descendant: Instance, tag: string): Instance
 	return
 end
 
+-- very useful for bullet damage or something
+function module.get_humanoid_from_limb(limb: Instance)
+	local humanoid;
+		
+	while limb and limb ~= workspace do
+		limb = limb:FindFirstAncestorWhichIsA('Model')
+		humanoid = limb:FindFirstChildWhichIsA('Humanoid')
+		
+		if humanoid and humanoid.Health > 0 then
+			return humanoid
+		end
+	end
+end
+
 --###########################################################################################
 --###########################################################################################
 --###########################################################################################
