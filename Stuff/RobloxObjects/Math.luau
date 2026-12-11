@@ -73,4 +73,8 @@ function module.bezier.factory(n: number) : <U>(t: number, now: {U}, zero: U?)->
 	return func
 end
 
+function module.arithmetic_lerp<T>(a: T, b: T, t: number): T
+	return a + (b - a) * t
+end
+
 return module
