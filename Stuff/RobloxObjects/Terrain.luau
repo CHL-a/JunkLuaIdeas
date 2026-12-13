@@ -446,7 +446,7 @@ function serializer_0.proceed(self: serializer_0): number
 		if self.current then
 			local struct = self.map[self.current.Value]
 			writer:writeu8(1)
-			writer:write_bits(struct.code, struct.bit_length)
+			self:write_huffman_code(struct.code, struct.bit_length)
 		end
 		
 		writer:writeu8(0)
@@ -694,8 +694,12 @@ function deserializer_0.proceed(self: deserializer_0)
 	
 	if not result.occupancies then
 		local term = reader:readu8()
-	
-		assert(term == 0, `expected terminator, got {term}`)
+		
+		if term ~= 0 then
+			print(reader, result, self)
+			
+			error(`expected terminator 0, got {term}`)
+		end
 		
 		result.occupancies = {}
 		result.occupancies.Size = voxel_spanning_size
