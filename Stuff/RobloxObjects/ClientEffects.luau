@@ -289,6 +289,95 @@ module.sound_list_emitter_random = sound_list_emitter_random
 --####################################################################################################################################################
 --####################################################################################################################################################
 
+-- this section is for global effects where position always varies
+module.global_effects = {}
+
+function module.global_effects.init()
+	module.global_effects.attachments = {}
+end
+
+function module.global_effects.is_active(object: Instance): boolean
+	if object:IsA('Attachment') then
+		for _, v in object:GetChildren() do
+			local is_active = module.global_effects.is_active(v)
+			
+			if is_active then
+				return true
+			end
+		end
+		
+		return false
+	elseif object:IsA('Sound') then
+		return object.IsPlaying
+	else
+		local end_time = object:GetAttribute(module.global_effects.attribute_name_reference.query_end_time)
+		
+		if end_time then 
+			return end_time > workspace.DistributedGameTime
+		end
+	end
+end
+
+type query_result = {
+	availible_attachment: Attachment;
+	effect: Instance?;
+}
+
+function module.global_effects.invoke_query(id: string): query_result
+	local result: query_result = {}
+	
+	for _, attachment: Attachment in module.global_effects.attachments do
+		if not attachment:IsA('Attachment') then continue end
+		
+		if not module.global_effects.is_active(attachment) and not result.availible_attachment then 
+			result.availible_attachment = attachment
+		end
+		
+		local effect = attachment:FindFirstChild(id)
+		
+		if effect and not result.effect then
+			result.effect = effect
+		end
+	end
+	
+	return result
+end
+
+-- repositions an availible attachment and clones the effect if necessary
+function module.global_effects.touch_effect<T>(id: string, template: T, cframe: CFrame?): query_result
+	local result_struct = module.global_effects.invoke_query(id)
+	local attachment: Attachment = result_struct.availible_attachment
+	local effect = result_struct.effect
+	
+	if not attachment then
+		attachment = GlobalAttachmentHolder.place_position(Vector3.zero)
+		table.insert(module.global_effects.attachments, attachment)
+		result_struct.availible_attachment = attachment
+	end
+	
+	if cframe then
+		attachment.WorldCFrame = cframe
+	end
+	
+	if not effect then
+		effect = template:Clone()
+		effect.Name = id
+		result_struct.effect = effect
+	end
+	
+	effect.Parent = attachment
+	
+	return result_struct
+end
+
+module.global_effects.attribute_name_reference = {
+	query_end_time = '__chl_client_effects_end_time'
+}
+
+--####################################################################################################################################################
+--####################################################################################################################################################
+--####################################################################################################################################################
+
 GlobalAttachmentHolder.get_holder()
 
 module.holder = GlobalAttachmentHolder
