@@ -116,4 +116,34 @@ simple.table_iterator = simple_table
 --#####################################################################################
 --#####################################################################################
 --#####################################################################################
+
+simple_array = {}
+
+export type simple_array<T> = {
+	map_iterator: simple_table<number, T>;
+} & simple<number, T>
+
+function simple_array.new<T>(table_iterator: simple_table<number, T>): simple_array<T>
+	local self: simple_array<T> = Object.simple.new(simple_array)
+	self.map_iterator = table_iterator
+	return self
+end
+
+function simple_array.can_proceed<T>(self: simple_array<T>): boolean
+	return self.map_iterator:can_proceed()
+end
+
+function simple_array.proceed<T>(self: simple_array<T>): T
+	local index, value = self.map_iterator:proceed()
+	return value
+end
+
+simple.declare_iterator_class(simple_array)
+Class.make_proper_class(simple_array, '@CHL>Iterator>simple_array')
+simple.array_iterator = simple_array
+
+--#####################################################################################
+--#####################################################################################
+--#####################################################################################
+
 return module
