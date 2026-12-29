@@ -43,9 +43,9 @@ module.canProceed = Class.abstractMethod
 module.can_proceed = Class.abstractMethod
 Class.make_proper_class(module, '@CHL>Iterator')
 
---###########################################################################################################################################################################
---###########################################################################################################################################################################
---###########################################################################################################################################################################
+--#####################################################################################
+--#####################################################################################
+--#####################################################################################
 
 export type simple<A, B...> = {
 	proceed: (self: simple<A, B...>) -> (A, B...);
@@ -66,7 +66,7 @@ function simple.__iter<A, B...>(self: simple<A, B...>): iterator_function<nil, A
 	end
 end
 
-function simple.declare_as(CLASS: any)
+function simple.declare_iterator_class(CLASS: any)
 	assert(CLASS.can_proceed, 'missing can_proceed function')
 	assert(CLASS.proceed, 'missing proceed function')
 	
@@ -77,48 +77,43 @@ simple.proceed = Class.abstractMethod
 simple.can_proceed = Class.abstractMethod
 
 Class.make_proper_class(simple, '@CHL>Iterator>simple')
-
 module.simple = simple
 
---###########################################################################################################################################################################
---###########################################################################################################################################################################
---###########################################################################################################################################################################
+--#####################################################################################
+--#####################################################################################
+--#####################################################################################
 
-variants = {}
+simple_table = {}
 
-export type iteration_limitator<A, B...> = {
-	iterations: number;
-	iterator: simple<A, B...>
-} & simple<A, B...>
+export type simple_table<K, V> = {
+	index: K;
+	map: {[K]: V};
+} & simple<K, V>
 
-variants.iteration_limitator = {}
-
-function variants.iteration_limitator.new<A, B...>(iterations: number, iterator: simple<A, B...>): iteration_limitator<A, B...>
-	local self: iteration_limitator<A, B...> = Object.simple.new(variants.iteration_limitator)
-	
-	self.iterations = iterations
-	self.iterator = iterator
-	
+function simple_table.new<K, V>(map: {[K]: V}): simple_table<K, V>
+	local self: simple_table<K, V> = Object.simple.new(simple_table)
+	self.index = next(map)
+	self.map = map
 	return self
 end
 
-function variants.iteration_limitator.can_proceed<A, B...>(self: iteration_limitator<A, B...>): boolean
-	return self.iterations > 0 and self.iterator:can_proceed()
+function simple_table.can_proceed<K, V>(self: simple_table<K, V>): boolean
+	return self.index ~= nil
 end
 
-function variants.iteration_limitator.proceed<A, B...>(self: iteration_limitator<A, B...>): (A, B...)
-	if self:can_proceed() then
-		self.iterations -= 1
-		return self.iterator:proceed()
-	end
+function simple_table.proceed<K, V>(self: simple_table<K, V>): (K, V)
+	local index, value = self.index, self.map[self.index]
+	
+	self.index = next(self.map, self.index)
+	
+	return index, value
 end
 
-Class.make_proper_class(variants.iteration_limitator, '@CHL>Iterator>iteration_limitator')
+simple.declare_iterator_class(simple_table)
+Class.make_proper_class(simple_table, '@CHL>Iterator>simple_table')
+simple.table_iterator = simple_table
 
-module.variants = variants
-
---###########################################################################################################################################################################
---###########################################################################################################################################################################
---###########################################################################################################################################################################
-
+--#####################################################################################
+--#####################################################################################
+--#####################################################################################
 return module
