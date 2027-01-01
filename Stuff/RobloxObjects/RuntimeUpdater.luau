@@ -7,57 +7,68 @@ local Destructable = require('./@CHL>Destructable')
 type set<T> = Set.simple<T>
 
 export type updatable = {
-	canUpdate: boolean;
-	shouldDisconnect: boolean;
-	updatablePriority: number?;
+	can_update: boolean;
+	should_disconnect: boolean;
+	updatable_priority: number?;
 
 	update: (self:updatable, delta: number) -> ();
 } & Destructable.object
 
 export type object = {
-	updateThread: thread;
-	indexCollection: {number};
+	update_thread: thread;
+	index_collection: {number};
 	collection: {set<updatable>};
 
-	insertIndex: (self:object, number) -> ();
+	insert_index: (self:object, number) -> ();
 	commence: (self:object) -> ();
-	addObject: (self:object, updatable, priority: number?) -> ();
-	removeObject: (self:object, updatable) -> ();
+	add_object: (self:object, updatable, priority: number?) -> ();
+	remove_object: (self:object, updatable) -> ();
 	update: (self:object, delta: number) -> ();
-	getUpdatables: (self:object) -> {updatable};
-} & Object.object_inheritance
+	get_updatables: (self:object) -> {updatable};
+}
 
 -- MAIN
 local LuaUTypes = require('./LuaUTypes')
-local abstract = {}
 
 disguise = LuaUTypes.disguise
 insert = table.insert
 
+--##################################################################################################################################################################################################################
+--##################################################################################################################################################################################################################
+--##################################################################################################################################################################################################################
+
+local module = {}
+local abstract = {}
+
 function abstract.new(): object
-	local self: object = Object.new():__inherit(abstract)
+	local self: object = Object.simple.new(abstract)
+	
 	self.collection = {}
-	self.indexCollection = {}
+	self.index_collection = {}
 	
 	return self
 end
 
-function abstract.insertIndex(self:object, i: number)
-	for j, v in self.indexCollection do
+function abstract.insert_index(self:object, i: number)
+	for j, v in self.index_collection do
 		if v > i then continue end
 		if v == i then return end;
 		
-		insert(self.indexCollection, j, i)
+		insert(self.index_collection, j, i)
 		
 		return
 	end
 	
-	insert(self.indexCollection, i)
+	insert(self.index_collection, i)
 end
 
-function abstract.addObject(self:object, u:updatable, p: number?)
-	local p = p or u.updatablePriority or 1
-	self:insertIndex(p)
+function abstract.add_object(self:object, u:updatable, p: number?)
+	if u.updatablePriority then
+		error(`camel case usage deprecated: {u.class_name or 'N/A'}`)
+	end
+	
+	local p = p or u.updatable_priority or 1
+	self:insert_index(p)
 	local collection = self.collection
 	local map = collection[p] or {}
 	
@@ -68,13 +79,13 @@ function abstract.addObject(self:object, u:updatable, p: number?)
 	map[u] = true;
 end
 
-function abstract.removeObject(self:object, u:updatable)
-	local map = self.collection[u.updatablePriority or 1]
+function abstract.remove_object(self:object, u:updatable)
+	local map = self.collection[u.updatable_priority or 1]
 	if not map then return end;
 	map[u] = nil;
 end
 
-function abstract.getUpdatables(self:object)
+function abstract.get_updatables(self:object)
 	local result = {}
 	
 	for _, v in self.collection do
@@ -87,58 +98,63 @@ function abstract.getUpdatables(self:object)
 end
 
 function abstract.update(self:object, delta: number)
-	for _, v in self.indexCollection do
+	for _, v in self.index_collection do
 		for u in self.collection[v] do
-			if u.shouldDisconnect then self:removeObject(u)continue;end
-			if not u.canUpdate then continue end;
+			if u.shouldDisconnect then self:remove_object(u)continue;end
+			if not u.can_update then continue end;
 			u:update(delta)
 		end
 	end
 end
 
-Class.make_proper_class(abstract, '@CHL>RuntimeUpdater')
-abstract.commence = Class.abstractMethod
+Class.touch(abstract, '@CHL>RuntimeUpdater')
+abstract.commence = Class.abstract_method
 
-local module = {}
+--##################################################################################################################################################################################################################
+--##################################################################################################################################################################################################################
+--##################################################################################################################################################################################################################
+
 module.abstract = abstract
 
 local RunService = game:GetService('RunService')
 
 -- heartbeat
-local heartBeatUpdater: object = abstract.new()
+local heart_beat_updater: object = abstract.new()
 
-function heartBeatUpdater.commence(self:object)
-	if self.updateThread then return end
+function heart_beat_updater.commence(self: object)
+	if self.update_thread then return end
 	
-	self.updateThread = RunService.Heartbeat:Connect(function(d)self:update(d)end)
+	self.update_thread = RunService.Heartbeat:Connect(function(d)self:update(d)end)
 end
 
-heartBeatUpdater.className = '@CHL>RuntimeUpdater>HeartBeat'
-module.heartBeat = heartBeatUpdater
+heart_beat_updater.class_name = '@CHL>RuntimeUpdater>HeartBeat'
+module.heart_beat = heart_beat_updater
 
 -- stepped
-local steppedUpdater: object = abstract.new()
+local stepped_updater: object = abstract.new()
 
-function steppedUpdater.commence(self:object)
-	if self.updateThread then return end
-	self.updateThread = RunService.Stepped:Connect(function(_, d)
+function stepped_updater.commence(self:object)
+	if self.update_thread then return end
+	self.update_thread = RunService.Stepped:Connect(function(_, d)
 		self:update(d)
 	end)
 end
 
-steppedUpdater.className = '@CHL>RuntimeUpdater>Stepped'
-module.stepped = steppedUpdater
+stepped_updater.className = '@CHL>RuntimeUpdater>Stepped'
+module.stepped = stepped_updater
 
 -- renderstepped
-local renderSteppedUpdater: object = abstract.new()
+local render_stepped_updater: object = abstract.new()
 
-function renderSteppedUpdater.commence(self:object)
+function render_stepped_updater.commence(self:object)
+	if self.update_thread then return end
+	
 	assert(RunService:IsClient(), 'attempting to a client exclusive updater on a non client')
 	
-	self.updateThread = RunService.RenderStepped:Connect(function(d)self:update(d)end)
+	self.update_thread = RunService.RenderStepped:Connect(function(d)self:update(d)end)
 end
 
-renderSteppedUpdater.className = '@CHL>RuntimeUpdater>RenderStepped'
-module.renderStepped = renderSteppedUpdater
+render_stepped_updater.className = '@CHL>RuntimeUpdater>RenderStepped'
+module.render_stepped = render_stepped_updater
 
 return module
