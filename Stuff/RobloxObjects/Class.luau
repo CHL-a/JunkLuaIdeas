@@ -4,6 +4,9 @@
 	 * __super strictly checks methods from self and up within method contexting
 	 * __proxy<a> and __method<a>
 ]]
+
+
+--[==[
 --// TYPES
 local Map = require('./@CHL>Map')
 
@@ -269,6 +272,7 @@ for _, v in LuaUTypes.metamethods do
 	mainMeta[v] = other(v)
 end
 
+--[=[
 function inherit<A, B>(t: A, methods, is_debugging): B-- __subclass<A>
 	if disguise(t).__is_proxy == true then
 		t = disguise(t).__object
@@ -332,7 +336,7 @@ function inherit<A, B>(t: A, methods, is_debugging): B-- __subclass<A>
 		setmetatable(_t, meta)
 	end
 	
-	--[[] ]
+	--[ [] ]
 	if new_metat then
 		setmetatable(disguise(result), new_metat) -- do something here later?
 	end
@@ -352,7 +356,10 @@ function inherit<A, B>(t: A, methods, is_debugging): B-- __subclass<A>
 
 	return _t
 end
+--]=]
 
+
+--[[
 function isClass(obj, class)
 	local supers = obj.__supers
 
@@ -361,6 +368,15 @@ function isClass(obj, class)
 	end
 
 	return supers[#supers] == class
+end
+--]]
+
+function is_class(CLASS)
+	return CLASS.class_name
+end
+
+function inherit(SUPER)
+	
 end
 
 function isProperClass(CLASS): (boolean, number?, string?)
@@ -381,11 +397,12 @@ function getErrorFunc(s: string) return function() error(s) end end
 
 function makeProperClass<A>(CLASS: A, name: string)
 	local c = disguise(CLASS)
+	
 	if not c.__index then
 		c.__index = c
 	end
 	
-	c.class_name = assert(name)
+	c.class_name = assert(name, 'Class needs a name')
 end
 
 --########################################################################################
@@ -395,7 +412,7 @@ end
 --Class.getLatestFunction = getLatestFunction
 Class.isProperClass = isProperClass
 Class.inherit = inherit
-Class.isClass = isClass
+--Class.isClass = isClass
 Class.hasClass = hasClass
 Class.abstractMethod = getErrorFunc'Attempting to use abstract method.'
 Class.unimplemented = getErrorFunc'Attempting to use an unimplemented method.'
@@ -408,10 +425,34 @@ Class.make_proper_class = makeProperClass
 Class.simple = {}
 
 function Class.simple.assign_sub_class(SUPER, SUB)
-	setmetatable(SUPER, SUB)
+	setmetatable(SUB, SUPER)
 end
 
 --########################################################################################
 --########################################################################################
 --########################################################################################
 return Class
+
+--]==]
+
+local module = {}
+
+function module.touch(CLASS: any, name: string)
+	local c = CLASS
+	
+	if not c.__index then
+		c.__index = c
+	end
+	
+	c.class_name = assert(name, 'Class needs a name')
+end
+
+function module.is_class(CLASS: any)
+	return typeof(CLASS) == 'table' and CLASS.__index and CLASS.class_name
+end
+
+function module.assign_super_class(SUPER: any, SUB: any)
+	setmetatable(SUB, SUPER)
+end
+
+return module
