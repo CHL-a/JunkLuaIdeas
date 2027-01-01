@@ -93,7 +93,7 @@ function base.from_number<A>(self: object<A>, n: number)
 	return result
 end
 
-Class.make_proper_class(base, '@CHL>Radix>Base')
+Class.touch(base, '@CHL>Radix>Base')
 
 module.base = base
 
@@ -121,8 +121,8 @@ function char_radix.from_number(self: char_radix, n: number)
 	return table.concat(base.from_number(self, n))
 end
 
-Class.make_proper_class(char_radix, '@CHL>Radix>Char')
-Class.simple.assign_sub_class(base, char_radix)
+Class.touch(char_radix, '@CHL>Radix>Char')
+Class.assign_super_class(base, char_radix)
 
 --######################################################################################
 --######################################################################################
